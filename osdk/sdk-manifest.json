@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-graph-sos-intel-actor-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiGraphSosIntelActor",
+  "ontologySha256": "3e39bad84e01ec58b674ad58854b7ba08ad2579e748f013e050da1239dafb071",
+  "ontologyMetadataSha256": "f316d486c4c9e8cbcc42351c75ac9b56c6d30fcf529a66ba7ccbb8b6e7ab783e",
+  "sdkTreeSha256": "efcedd618f21c35172059f39688d15701b8f6cb5a3cca78125f969155791eaf5",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "f70faa53052c1579c2e4af630a2e7b34d950270675df59686654e19e060baf22"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "b3de4c10e8d3eb553f6aa0e34ee560d25ac5dfbc727d0fcf4dc44a1747a045a7"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "8d4fb4ad3759551f417f0ae2eeb511fc878d7ffe19f1279d8299b071726b179b"
+    },
+    {
+      "path": "sdk/ontology/actions/captureGraphSnapshot.ts",
+      "sha256": "d964a63f30d4040a394d25fa25e1a15638d3a19bb62d5a871e852a083ffffbf5"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateGovernanceGate.ts",
+      "sha256": "3bb52efac193b56ca9e06bf139124afad2e2cb0a0eb210371748bc6b04060908"
+    },
+    {
+      "path": "sdk/ontology/actions/registerGraphEdge.ts",
+      "sha256": "5aad87ec68f4de56f11aa67592804aca3d7ff4f88312ee7c09667e910c8c8fc7"
+    },
+    {
+      "path": "sdk/ontology/actions/registerGraphVertex.ts",
+      "sha256": "f35223cb14282ec6d5fb9ec43613811545e63a99970d0f6e0989a067cddb43d9"
+    },
+    {
+      "path": "sdk/ontology/actions/validateActorManifest.ts",
+      "sha256": "fb36d6b9d062cd8723d0ea807568badd0cf146dacaf84c56e710a5ca34a528c2"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "d67c0e95f00231707a2e8a201c649c86357a82bb2441525fb9dd1b6e1d4bec3f"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "1b30c8e11dbef20e1960e639c2537d82c6935edba3b9e1914085a48a59e1c7d6"
+    },
+    {
+      "path": "sdk/ontology/objects/ActorManifestArtifact.ts",
+      "sha256": "f1694773307bd6480daafd5c945f100038c7568d25192f7c351763e8e9872d7a"
+    },
+    {
+      "path": "sdk/ontology/objects/GovernanceGateCheck.ts",
+      "sha256": "fdd020724432fc2aea4ac23a7e29439250ae59e3bbb8ec6ef43aebadab2956e0"
+    },
+    {
+      "path": "sdk/ontology/objects/GraphEdgeRecord.ts",
+      "sha256": "23781acbd2067d48ad0cc26bed3eccc1812477115c1c0d1a732b4ffd5f2a373d"
+    },
+    {
+      "path": "sdk/ontology/objects/GraphVertexRecord.ts",
+      "sha256": "2dac65476000d1ad2f30c6b2f226362d744a5b88790f43b3b4f566f122ae31ae"
+    },
+    {
+      "path": "sdk/ontology/objects/IntelSnapshot.ts",
+      "sha256": "b495ac99d37a66c27738e8d59695b3bd44eb611babd1e2ca42ef5fb9cbd5cbf1"
+    },
+    {
+      "path": "sdk/ontology/objects/MaterializedRelation.ts",
+      "sha256": "0e484caead1d4d30d5856e5b0601101bb3ec588c01d444c5209aad41693218a8"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-graph-sos-intel-actor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.graphsosintelactor.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-graph-sos-intel-actor")
+  (:iri-base "https://itonami.cloud/ns/graph-sos-intel-actor#")
+
+  (class :graph-sos-intel-actor/GraphVertexRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:graph-sos-intel-actor/DomainGovernedArtifact])
+    (:primary-key :graph-sos-intel-actor/entityId)
+    (:required [:graph-sos-intel-actor/entityId :graph-sos-intel-actor/vertexLabel :graph-sos-intel-actor/vertexKey :graph-sos-intel-actor/edgeCount :graph-sos-intel-actor/lastSeenAt :graph-sos-intel-actor/isActive])
+    (:invariant "A cell-plan must never produce side effects when any gate returns :blocked; effects are only emitted when all seven gates pass.")
+    (:meaning "Pure actor boundary that checks the seven required gates and returns either :blocked (no effects) or :ready with :mst/put-record effects."))
+
+  (class :graph-sos-intel-actor/GraphEdgeRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:graph-sos-intel-actor/DomainGovernedArtifact])
+    (:primary-key :graph-sos-intel-actor/entityId)
+    (:required [:graph-sos-intel-actor/entityId :graph-sos-intel-actor/edgeLabel :graph-sos-intel-actor/sourceVertexKey :graph-sos-intel-actor/targetVertexKey :graph-sos-intel-actor/weight :graph-sos-intel-actor/lastSeenAt])
+    (:invariant "Gates are evaluated in strict order; if any gate fails, subsequent gates are not evaluated and the plan is blocked.")
+    (:meaning "Ordered sequence of governance gates that must all pass before the actor may emit effects."))
+
+  (class :graph-sos-intel-actor/MaterializedRelation
+    (:extends [:kotoba/Resource])
+    (:implements [:graph-sos-intel-actor/DomainGovernedArtifact])
+    (:primary-key :graph-sos-intel-actor/entityId)
+    (:required [:graph-sos-intel-actor/entityId :graph-sos-intel-actor/relationName :graph-sos-intel-actor/relationKind :graph-sos-intel-actor/refreshLagMs :graph-sos-intel-actor/isHealthy :graph-sos-intel-actor/lastRefreshAt])
+    (:invariant "The manifest must contain exactly one canonical DID, only MCP primitives, and zero heavy DDL statements in any pipeline SQL.")
+    (:meaning "Vitest-enforced structural invariant over the actor manifest JSON-LD document."))
+
+  (class :graph-sos-intel-actor/IntelSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:graph-sos-intel-actor/DomainGovernedArtifact])
+    (:primary-key :graph-sos-intel-actor/entityId)
+    (:required [:graph-sos-intel-actor/entityId :graph-sos-intel-actor/snapshotId :graph-sos-intel-actor/vertexCount :graph-sos-intel-actor/edgeCount :graph-sos-intel-actor/coverageRatio :graph-sos-intel-actor/capturedAt])
+    (:invariant "Storage profile must reference only graph tables (vertex_*, edge_*, mv_*, idx_*) and never target base tables directly.")
+    (:meaning "EDN configuration defining how the actor persists snapshots and findings into graph tables."))
+
+  (class :graph-sos-intel-actor/GovernanceGateCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:graph-sos-intel-actor/DomainGovernedArtifact])
+    (:primary-key :graph-sos-intel-actor/entityId)
+    (:required [:graph-sos-intel-actor/entityId :graph-sos-intel-actor/gateId :graph-sos-intel-actor/gateName :graph-sos-intel-actor/passed :graph-sos-intel-actor/severity :graph-sos-intel-actor/checkedAt])
+    (:invariant "Findings must be derived solely from the snapshot data and must not trigger heavy DDL or schema mutations.")
+    (:meaning "Compact analytical finding derived from a graph snapshot, written back into graph tables."))
+
+  (class :graph-sos-intel-actor/ActorManifestArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:graph-sos-intel-actor/DomainGovernedArtifact])
+    (:primary-key :graph-sos-intel-actor/entityId)
+    (:required [:graph-sos-intel-actor/entityId :graph-sos-intel-actor/manifestDid :graph-sos-intel-actor/capabilityCount :graph-sos-intel-actor/pipelineCount :graph-sos-intel-actor/hasHeavyDdl :graph-sos-intel-actor/lastValidatedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The declarative actor manifest defining capabilities, pipelines, and governance rules."))
+
+  (relation :graph-sos-intel-actor/vertexHasEdge
+    (:from :graph-sos-intel-actor/GraphVertexRecord)
+    (:to :graph-sos-intel-actor/GraphEdgeRecord)
+    (:foreign-key :graph-sos-intel-actor/entityId))
+
+  (relation :graph-sos-intel-actor/edgeConnectsVertex
+    (:from :graph-sos-intel-actor/GraphEdgeRecord)
+    (:to :graph-sos-intel-actor/GraphVertexRecord)
+    (:foreign-key :graph-sos-intel-actor/entityId))
+
+  (relation :graph-sos-intel-actor/materializedRelationCoversVertex
+    (:from :graph-sos-intel-actor/MaterializedRelation)
+    (:to :graph-sos-intel-actor/GraphVertexRecord)
+    (:foreign-key :graph-sos-intel-actor/entityId))
+
+  (relation :graph-sos-intel-actor/snapshotContainsVertex
+    (:from :graph-sos-intel-actor/IntelSnapshot)
+    (:to :graph-sos-intel-actor/GraphVertexRecord)
+    (:foreign-key :graph-sos-intel-actor/entityId))
+
+  (relation :graph-sos-intel-actor/manifestDefinesGate
+    (:from :graph-sos-intel-actor/ActorManifestArtifact)
+    (:to :graph-sos-intel-actor/GovernanceGateCheck)
+    (:foreign-key :graph-sos-intel-actor/entityId))
+
+  (action :graph-sos-intel-actor/capture-graph-snapshot
+    (:target :graph-sos-intel-actor/IntelSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new compact snapshot of current graph state by counting vertices and edges from the RisingWave substrate."))
+
+  (action :graph-sos-intel-actor/evaluate-governance-gate
+    (:target :graph-sos-intel-actor/GovernanceGateCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs a single governance gate check and records the pass/fail result with severity."))
+
+  (action :graph-sos-intel-actor/register-graph-vertex
+    (:target :graph-sos-intel-actor/GraphVertexRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates a vertex record in the ontology from the RisingWave vertex table."))
+
+  (action :graph-sos-intel-actor/register-graph-edge
+    (:target :graph-sos-intel-actor/GraphEdgeRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates an edge record connecting two vertices in the graph substrate."))
+
+  (action :graph-sos-intel-actor/validate-actor-manifest
+    (:target :graph-sos-intel-actor/ActorManifestArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs invariant checks over the actor manifest including canonical identity, MCP primitives, and no-heavy-DDL rules."))
+
+)
