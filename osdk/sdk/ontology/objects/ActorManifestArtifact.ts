@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GovernanceGateCheck } from './GovernanceGateCheck.js';
+import type { IntelSnapshot } from './IntelSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +20,48 @@ import type {
 
 export namespace ActorManifestArtifact {
   export type PropertyKeys =
-    | 'capabilityCount'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'didIdentifier'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'governanceRuleCount'
     | 'governanceStatus'
     | 'hasHeavyDdl'
     | 'lastValidatedAt'
-    | 'manifestDid'
-    | 'pipelineCount'
+    | 'manifestVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly definedGates: GovernanceGateCheck.ObjectSet;
+    readonly authorizedSnapshots: IntelSnapshot.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly gateChecks: GovernanceGateCheck.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapabilityCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capabilityCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DidIdentifier'
+     */
+    readonly didIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +83,12 @@ export namespace ActorManifestArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'GovernanceRuleCount'
+     */
+    readonly governanceRuleCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -86,15 +107,21 @@ export namespace ActorManifestArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ManifestDid'
+     *   display name: 'ManifestVersion'
      */
-    readonly manifestDid: $PropType['string'] | undefined;
+    readonly manifestVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pipelineCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +164,7 @@ export interface ActorManifestArtifact extends $ObjectTypeDefinition {
     strictProps: ActorManifestArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorManifestArtifact';
-    description: 'The declarative actor manifest defining capabilities, pipelines, and governance rules.';
+    description: 'Declarative actor manifest defining capabilities, cron/xrpc pipelines, and governance rules for the graph-sos-intel actor.';
     displayName: 'Actor Manifest Artifact';
     icon: {
       type: 'blueprint';
@@ -146,13 +173,16 @@ export interface ActorManifestArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      definedGates: $ObjectMetadata.Link<GovernanceGateCheck, true>;
+      authorizedSnapshots: $ObjectMetadata.Link<IntelSnapshot, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      gateChecks: $ObjectMetadata.Link<GovernanceGateCheck, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +191,21 @@ export interface ActorManifestArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapabilityCount'
+       *   display name: 'CanonicalTargetId'
        */
-      capabilityCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DidIdentifier'
+       */
+      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +227,12 @@ export interface ActorManifestArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GovernanceRuleCount'
+       */
+      governanceRuleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +251,21 @@ export interface ActorManifestArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ManifestDid'
+       *   display name: 'ManifestVersion'
        */
-      manifestDid: $PropertyDef<'string', 'nullable', 'single'>;
+      manifestVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineCount'
+       *   display name: 'OntologyVerificationState'
        */
-      pipelineCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

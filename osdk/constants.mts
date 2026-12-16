@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.graphsosintelactor" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiGraphSosIntelActor" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Graph System-of-Systems Intelligence Actor" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for continuously inventorying and reasoning over the RisingWave graph substrate, producing compact snapshots and findings while enforcing governance gates." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for continuously inventorying, reasoning over, and governing the RisingWave graph substrate through actor-manifested intelligence pipelines with strict governance gates." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "graphSosIntelActorToRepositoryAnchor",
+    "fromObject": "ActorManifestArtifact",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "graphSosIntelActorToCanonicalParent",
+    "fromObject": "ActorManifestArtifact",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/graph-sos-intel-actor-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,28 +39,28 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
+  "ActorManifestArtifact": "entityId",
   "GraphVertexRecord": "entityId",
   "GraphEdgeRecord": "entityId",
-  "MaterializedRelation": "entityId",
   "IntelSnapshot": "entityId",
   "GovernanceGateCheck": "entityId",
-  "ActorManifestArtifact": "entityId"
+  "MaterializedRelation": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "capture-graph-snapshot": {
-    "objectType": "IntelSnapshot",
-    "primaryKey": "entityId"
-  },
-  "evaluate-governance-gate": {
-    "objectType": "GovernanceGateCheck",
-    "primaryKey": "entityId"
-  },
   "register-graph-vertex": {
     "objectType": "GraphVertexRecord",
     "primaryKey": "entityId"
   },
   "register-graph-edge": {
     "objectType": "GraphEdgeRecord",
+    "primaryKey": "entityId"
+  },
+  "capture-graph-snapshot": {
+    "objectType": "IntelSnapshot",
+    "primaryKey": "entityId"
+  },
+  "evaluate-governance-gate": {
+    "objectType": "GovernanceGateCheck",
     "primaryKey": "entityId"
   },
   "validate-actor-manifest": {

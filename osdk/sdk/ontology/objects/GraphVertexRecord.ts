@@ -2,8 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GraphEdgeRecord } from './GraphEdgeRecord.js';
-import type { MaterializedRelation } from './MaterializedRelation.js';
-import type { IntelSnapshot } from './IntelSnapshot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +17,34 @@ import type {
 
 export namespace GraphVertexRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'edgeCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastSeenAt'
+    | 'isOrphaned'
+    | 'lastInventoriedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'vertexKey'
-    | 'vertexLabel';
+    | 'vertexCategory'
+    | 'vertexTableName';
 
   export interface Links {
-    readonly containingSnapshot: $SingleLinkAccessor<IntelSnapshot>;
-    readonly coveringRelation: $SingleLinkAccessor<MaterializedRelation>;
-    readonly edges: $SingleLinkAccessor<GraphEdgeRecord>;
+    readonly incomingEdges: $SingleLinkAccessor<GraphEdgeRecord>;
+    readonly outgoingEdges: GraphEdgeRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,15 +84,27 @@ export namespace GraphVertexRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsOrphaned'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isOrphaned: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSeenAt'
+     *   display name: 'LastInventoriedAt'
      */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    readonly lastInventoriedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,15 +120,15 @@ export namespace GraphVertexRecord {
     /**
      *   property status: active
      *
-     *   display name: 'VertexKey'
+     *   display name: 'VertexCategory'
      */
-    readonly vertexKey: $PropType['string'] | undefined;
+    readonly vertexCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'VertexLabel'
+     *   display name: 'VertexTableName'
      */
-    readonly vertexLabel: $PropType['string'] | undefined;
+    readonly vertexTableName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -141,7 +159,7 @@ export interface GraphVertexRecord extends $ObjectTypeDefinition {
     strictProps: GraphVertexRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GraphVertexRecord';
-    description: 'A single vertex node in the RisingWave graph substrate, representing an entity or relationship endpoint.';
+    description: 'A vertex table entry in the RisingWave graph substrate representing a node in the system-of-systems graph.';
     displayName: 'Graph Vertex Record';
     icon: {
       type: 'blueprint';
@@ -150,20 +168,25 @@ export interface GraphVertexRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingSnapshot: $ObjectMetadata.Link<IntelSnapshot, false>;
-      coveringRelation: $ObjectMetadata.Link<MaterializedRelation, false>;
-      edges: $ObjectMetadata.Link<GraphEdgeRecord, false>;
+      incomingEdges: $ObjectMetadata.Link<GraphEdgeRecord, false>;
+      outgoingEdges: $ObjectMetadata.Link<GraphEdgeRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +226,27 @@ export interface GraphVertexRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsOrphaned'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isOrphaned: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSeenAt'
+       *   display name: 'LastInventoriedAt'
        */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastInventoriedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,15 +262,15 @@ export interface GraphVertexRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VertexKey'
+       *   display name: 'VertexCategory'
        */
-      vertexKey: $PropertyDef<'string', 'nullable', 'single'>;
+      vertexCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'VertexLabel'
+       *   display name: 'VertexTableName'
        */
-      vertexLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      vertexTableName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.GraphVertexRecord';
     status: 'ACTIVE';

@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateActorManifest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capabilityCount: {
-      displayName: 'CapabilityCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    didIdentifier: {
+      displayName: 'DidIdentifier';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,6 +47,12 @@ export namespace validateActorManifest {
       nullable: false;
       type: 'string';
     };
+    governanceRuleCount: {
+      displayName: 'GovernanceRuleCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -59,17 +71,23 @@ export namespace validateActorManifest {
       nullable: true;
       type: 'timestamp';
     };
-    manifestDid: {
-      displayName: 'ManifestDid';
+    manifestVersion: {
+      displayName: 'ManifestVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    pipelineCount: {
-      displayName: 'PipelineCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,14 @@ export namespace validateActorManifest {
   };
 
   /**
-   * Runs invariant checks over the actor manifest including canonical identity, MCP primitives, and no-heavy-DDL rules.
+   * Runs invariant checks over the actor manifest including canonical identity, MCP primitives only, and no heavy DDL.
    */
   export interface Params {
-    readonly capabilityCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly didIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +119,19 @@ export namespace validateActorManifest {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly governanceRuleCount: ActionParam.PrimitiveType<'integer'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly hasHeavyDdl?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly lastValidatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly manifestDid: ActionParam.PrimitiveType<'string'>;
+    readonly manifestVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly pipelineCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace validateActorManifest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs invariant checks over the actor manifest including canonical identity, MCP primitives, and no-heavy-DDL rules.
+     * Runs invariant checks over the actor manifest including canonical identity, MCP primitives only, and no heavy DDL.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateActorManifest.Params,
@@ -132,29 +156,32 @@ export namespace validateActorManifest {
 }
 
 /**
- * Runs invariant checks over the actor manifest including canonical identity, MCP primitives, and no-heavy-DDL rules.
+ * Runs invariant checks over the actor manifest including canonical identity, MCP primitives only, and no heavy DDL.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} capabilityCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} didIdentifier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} governanceRuleCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [hasHeavyDdl]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastValidatedAt]
- * @param {ActionParam.PrimitiveType<"string">} manifestDid
- * @param {ActionParam.PrimitiveType<"integer">} pipelineCount
+ * @param {ActionParam.PrimitiveType<"string">} manifestVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateActorManifest extends ActionDefinition<validateActorManifest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateActorManifest';
-    description: 'Runs invariant checks over the actor manifest including canonical identity, MCP primitives, and no-heavy-DDL rules.';
+    description: 'Runs invariant checks over the actor manifest including canonical identity, MCP primitives only, and no heavy DDL.';
     displayName: 'Validate Actor Manifest';
     modifiedEntities: {
       ActorManifestArtifact: {

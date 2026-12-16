@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerGraphVertex {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,17 +53,29 @@ export namespace registerGraphVertex {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isOrphaned: {
+      displayName: 'IsOrphaned';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastSeenAt: {
-      displayName: 'LastSeenAt';
+    lastInventoriedAt: {
+      displayName: 'LastInventoriedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,14 +89,14 @@ export namespace registerGraphVertex {
       nullable: false;
       type: 'string';
     };
-    vertexKey: {
-      displayName: 'VertexKey';
+    vertexCategory: {
+      displayName: 'VertexCategory';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    vertexLabel: {
-      displayName: 'VertexLabel';
+    vertexTableName: {
+      displayName: 'VertexTableName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +104,11 @@ export namespace registerGraphVertex {
   };
 
   /**
-   * Registers or updates a vertex record in the ontology from the RisingWave vertex table.
+   * Registers a new vertex table entry from the RisingWave substrate into the ontology graph.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly edgeCount: ActionParam.PrimitiveType<'integer'>;
@@ -101,23 +121,27 @@ export namespace registerGraphVertex {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isOrphaned?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastSeenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastInventoriedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly vertexKey: ActionParam.PrimitiveType<'string'>;
+    readonly vertexCategory: ActionParam.PrimitiveType<'string'>;
 
-    readonly vertexLabel: ActionParam.PrimitiveType<'string'>;
+    readonly vertexTableName: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers or updates a vertex record in the ontology from the RisingWave vertex table.
+     * Registers a new vertex table entry from the RisingWave substrate into the ontology graph.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerGraphVertex.Params,
@@ -132,29 +156,32 @@ export namespace registerGraphVertex {
 }
 
 /**
- * Registers or updates a vertex record in the ontology from the RisingWave vertex table.
+ * Registers a new vertex table entry from the RisingWave substrate into the ontology graph.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} edgeCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeenAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isOrphaned]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastInventoriedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} vertexKey
- * @param {ActionParam.PrimitiveType<"string">} vertexLabel
+ * @param {ActionParam.PrimitiveType<"string">} vertexCategory
+ * @param {ActionParam.PrimitiveType<"string">} vertexTableName
  */
 export interface registerGraphVertex extends ActionDefinition<registerGraphVertex.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerGraphVertex';
-    description: 'Registers or updates a vertex record in the ontology from the RisingWave vertex table.';
+    description: 'Registers a new vertex table entry from the RisingWave substrate into the ontology graph.';
     displayName: 'Register Graph Vertex';
     modifiedEntities: {
       GraphVertexRecord: {

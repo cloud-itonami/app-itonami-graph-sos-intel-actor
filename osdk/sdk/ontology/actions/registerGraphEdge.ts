@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerGraphEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    edgeLabel: {
-      displayName: 'EdgeLabel';
+    edgeTableName: {
+      displayName: 'EdgeTableName';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    edgeWeight: {
+      displayName: 'EdgeWeight';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,20 +59,32 @@ export namespace registerGraphEdge {
       nullable: false;
       type: 'string';
     };
-    lastSeenAt: {
-      displayName: 'LastSeenAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    sourceVertexKey: {
-      displayName: 'SourceVertexKey';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceVertexId: {
+      displayName: 'SourceVertexId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    targetVertexKey: {
-      displayName: 'TargetVertexKey';
+    targetVertexId: {
+      displayName: 'TargetVertexId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,21 +101,19 @@ export namespace registerGraphEdge {
       nullable: false;
       type: 'string';
     };
-    weight: {
-      displayName: 'Weight';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
   };
 
   /**
-   * Registers or updates an edge record connecting two vertices in the graph substrate.
+   * Registers a new edge table entry connecting two vertices into the ontology graph.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly edgeLabel: ActionParam.PrimitiveType<'string'>;
+    readonly edgeTableName: ActionParam.PrimitiveType<'string'>;
+
+    readonly edgeWeight?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,23 +123,25 @@ export namespace registerGraphEdge {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastSeenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceVertexKey: ActionParam.PrimitiveType<'string'>;
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly targetVertexKey: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceVertexId: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetVertexId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly weight?: ActionParam.PrimitiveType<'double'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers or updates an edge record connecting two vertices in the graph substrate.
+     * Registers a new edge table entry connecting two vertices into the ontology graph.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerGraphEdge.Params,
@@ -132,29 +156,32 @@ export namespace registerGraphEdge {
 }
 
 /**
- * Registers or updates an edge record connecting two vertices in the graph substrate.
+ * Registers a new edge table entry connecting two vertices into the ontology graph.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} edgeLabel
+ * @param {ActionParam.PrimitiveType<"string">} edgeTableName
+ * @param {ActionParam.PrimitiveType<"double">} [edgeWeight]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeenAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceVertexKey
- * @param {ActionParam.PrimitiveType<"string">} targetVertexKey
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceVertexId
+ * @param {ActionParam.PrimitiveType<"string">} targetVertexId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"double">} [weight]
  */
 export interface registerGraphEdge extends ActionDefinition<registerGraphEdge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerGraphEdge';
-    description: 'Registers or updates an edge record connecting two vertices in the graph substrate.';
+    description: 'Registers a new edge table entry connecting two vertices into the ontology graph.';
     displayName: 'Register Graph Edge';
     modifiedEntities: {
       GraphEdgeRecord: {

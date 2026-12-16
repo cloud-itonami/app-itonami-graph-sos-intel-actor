@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureGraphSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     capturedAt: {
       displayName: 'CapturedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    coverageRatio: {
-      displayName: 'CoverageRatio';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,8 +59,26 @@ export namespace captureGraphSnapshot {
       nullable: false;
       type: 'string';
     };
-    snapshotId: {
-      displayName: 'SnapshotId';
+    materializedRelationCount: {
+      displayName: 'MaterializedRelationCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotDigest: {
+      displayName: 'SnapshotDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +104,12 @@ export namespace captureGraphSnapshot {
   };
 
   /**
-   * Creates a new compact snapshot of current graph state by counting vertices and edges from the RisingWave substrate.
+   * Produces a compact point-in-time snapshot of the current graph substrate state including vertex, edge, and relation counts.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly coverageRatio?: ActionParam.PrimitiveType<'double'> | null;
+    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,7 +123,13 @@ export namespace captureGraphSnapshot {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly snapshotId: ActionParam.PrimitiveType<'string'>;
+    readonly materializedRelationCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace captureGraphSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new compact snapshot of current graph state by counting vertices and edges from the RisingWave substrate.
+     * Produces a compact point-in-time snapshot of the current graph substrate state including vertex, edge, and relation counts.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureGraphSnapshot.Params,
@@ -132,21 +156,24 @@ export namespace captureGraphSnapshot {
 }
 
 /**
- * Creates a new compact snapshot of current graph state by counting vertices and edges from the RisingWave substrate.
+ * Produces a compact point-in-time snapshot of the current graph substrate state including vertex, edge, and relation counts.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
- * @param {ActionParam.PrimitiveType<"double">} [coverageRatio]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} edgeCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} snapshotId
+ * @param {ActionParam.PrimitiveType<"integer">} [materializedRelationCount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} snapshotDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"integer">} vertexCount
@@ -154,7 +181,7 @@ export namespace captureGraphSnapshot {
 export interface captureGraphSnapshot extends ActionDefinition<captureGraphSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureGraphSnapshot';
-    description: 'Creates a new compact snapshot of current graph state by counting vertices and edges from the RisingWave substrate.';
+    description: 'Produces a compact point-in-time snapshot of the current graph substrate state including vertex, edge, and relation counts.';
     displayName: 'Capture Graph Snapshot';
     modifiedEntities: {
       IntelSnapshot: {

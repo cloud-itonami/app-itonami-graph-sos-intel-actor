@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,145 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-graph-sos-intel-actor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objGraphVertexRecord = defineObject({
-  apiName: "GraphVertexRecord",
-  displayName: "Graph Vertex Record",
-  pluralDisplayName: "Graph Vertex Records",
-  description: "A single vertex node in the RisingWave graph substrate, representing an entity or relationship endpoint.",
+export const objActorManifestArtifact = defineObject({
+  apiName: "ActorManifestArtifact",
+  displayName: "Actor Manifest Artifact",
+  pluralDisplayName: "Actor Manifest Artifacts",
+  description: "Declarative actor manifest defining capabilities, cron/xrpc pipelines, and governance rules for the graph-sos-intel actor.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    vertexLabel: str(),
-    vertexKey: str(),
+    didIdentifier: str(),
+    manifestVersion: str(),
+    governanceRuleCount: int(),
+    hasHeavyDdl: bool(),
+    lastValidatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objGraphVertexRecord = defineObject({
+  apiName: "GraphVertexRecord",
+  displayName: "Graph Vertex Record",
+  pluralDisplayName: "Graph Vertex Records",
+  description: "A vertex table entry in the RisingWave graph substrate representing a node in the system-of-systems graph.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    vertexTableName: str(),
+    vertexCategory: str(),
     edgeCount: int(),
-    lastSeenAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastInventoriedAt: ts(),
+    isOrphaned: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,45 +182,24 @@ export const objGraphEdgeRecord = defineObject({
   apiName: "GraphEdgeRecord",
   displayName: "Graph Edge Record",
   pluralDisplayName: "Graph Edge Records",
-  description: "A directed or undirected edge connecting two vertices in the RisingWave graph substrate.",
+  description: "An edge table entry in the RisingWave graph substrate representing a directed relationship between two vertices.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    edgeLabel: str(),
-    sourceVertexKey: str(),
-    targetVertexKey: str(),
-    weight: dbl(),
-    lastSeenAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMaterializedRelation = defineObject({
-  apiName: "MaterializedRelation",
-  displayName: "Materialized Relation",
-  pluralDisplayName: "Materialized Relations",
-  description: "A RisingWave materialized view or read-model relation used for pre-computed graph analytics.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    relationName: str(),
-    relationKind: str(),
-    refreshLagMs: int(),
-    isHealthy: bool(),
-    lastRefreshAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    edgeTableName: str(),
+    sourceVertexId: str(),
+    targetVertexId: str(),
+    edgeWeight: dbl(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +209,24 @@ export const objIntelSnapshot = defineObject({
   apiName: "IntelSnapshot",
   displayName: "Intelligence Snapshot",
   pluralDisplayName: "Intelligence Snapshots",
-  description: "A compact point-in-time snapshot of graph state produced by the actor for downstream reasoning.",
+  description: "A compact point-in-time snapshot of graph substrate state produced by the actor's reasoning pipelines.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    snapshotId: str(),
+    snapshotDigest: str(),
     vertexCount: int(),
     edgeCount: int(),
-    coverageRatio: dbl(),
+    materializedRelationCount: int(),
     capturedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,45 +236,50 @@ export const objGovernanceGateCheck = defineObject({
   apiName: "GovernanceGateCheck",
   displayName: "Governance Gate Check",
   pluralDisplayName: "Governance Gate Checks",
-  description: "Result of evaluating one of the seven required governance gates before allowing actor effects.",
+  description: "Result of evaluating one of the 7 required governance gates defined in the actor's cell-plan.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    gateId: str(),
     gateName: str(),
-    passed: bool(),
-    severity: str(),
-    checkedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    gateResult: str(),
+    evaluationTimestamp: ts(),
+    isBlocking: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objActorManifestArtifact = defineObject({
-  apiName: "ActorManifestArtifact",
-  displayName: "Actor Manifest Artifact",
-  pluralDisplayName: "Actor Manifest Artifacts",
-  description: "The declarative actor manifest defining capabilities, pipelines, and governance rules.",
+export const objMaterializedRelation = defineObject({
+  apiName: "MaterializedRelation",
+  displayName: "Materialized Relation",
+  pluralDisplayName: "Materialized Relations",
+  description: "An mv_* or idx_* relation in the RisingWave substrate tracked as a materialized read-model or index.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    manifestDid: str(),
-    capabilityCount: int(),
-    pipelineCount: int(),
-    hasHeavyDdl: bool(),
-    lastValidatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    relationName: str(),
+    relationType: str(),
+    refreshLagSeconds: dbl(),
+    isStale: bool(),
+    lastRefreshedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -229,9 +290,9 @@ export const linkVertexHasEdge = defineLink({
   one: {
     object: objGraphVertexRecord,
     metadata: {
-      apiName: "edges",
-      displayName: "edges",
-      pluralDisplayName: "edges",
+      apiName: "outgoingEdges",
+      displayName: "outgoingEdges",
+      pluralDisplayName: "outgoingEdges",
       visibility: "NORMAL",
     },
   },
@@ -247,8 +308,8 @@ export const linkVertexHasEdge = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEdgeConnectsVertex = defineLink({
-  apiName: "edgeConnectsVertex",
+export const linkEdgeConnectsVertexPair = defineLink({
+  apiName: "edgeConnectsVertexPair",
   one: {
     object: objGraphEdgeRecord,
     metadata: {
@@ -261,93 +322,177 @@ export const linkEdgeConnectsVertex = defineLink({
   toMany: {
     object: objGraphVertexRecord,
     metadata: {
-      apiName: "edges",
-      displayName: "edges",
-      pluralDisplayName: "edges",
+      apiName: "incomingEdges",
+      displayName: "incomingEdges",
+      pluralDisplayName: "incomingEdges",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMaterializedRelationCoversVertex = defineLink({
-  apiName: "materializedRelationCoversVertex",
-  one: {
-    object: objMaterializedRelation,
-    metadata: {
-      apiName: "coveredVertices",
-      displayName: "coveredVertices",
-      pluralDisplayName: "coveredVertices",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objGraphVertexRecord,
-    metadata: {
-      apiName: "coveringRelation",
-      displayName: "coveringRelation",
-      pluralDisplayName: "coveringRelation",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSnapshotContainsVertex = defineLink({
-  apiName: "snapshotContainsVertex",
-  one: {
-    object: objIntelSnapshot,
-    metadata: {
-      apiName: "snapshotVertices",
-      displayName: "snapshotVertices",
-      pluralDisplayName: "snapshotVertices",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objGraphVertexRecord,
-    metadata: {
-      apiName: "containingSnapshot",
-      displayName: "containingSnapshot",
-      pluralDisplayName: "containingSnapshot",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkManifestDefinesGate = defineLink({
-  apiName: "manifestDefinesGate",
+export const linkManifestGovernsGate = defineLink({
+  apiName: "manifestGovernsGate",
   one: {
     object: objActorManifestArtifact,
     metadata: {
-      apiName: "definedGates",
-      displayName: "definedGates",
-      pluralDisplayName: "definedGates",
+      apiName: "gateChecks",
+      displayName: "gateChecks",
+      pluralDisplayName: "gateChecks",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objGovernanceGateCheck,
     metadata: {
-      apiName: "definingManifest",
-      displayName: "definingManifest",
-      pluralDisplayName: "definingManifest",
+      apiName: "governingManifest",
+      displayName: "governingManifest",
+      pluralDisplayName: "governingManifest",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkSnapshotCoversRelation = defineLink({
+  apiName: "snapshotCoversRelation",
+  one: {
+    object: objIntelSnapshot,
+    metadata: {
+      apiName: "coveredRelations",
+      displayName: "coveredRelations",
+      pluralDisplayName: "coveredRelations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMaterializedRelation,
+    metadata: {
+      apiName: "capturingSnapshot",
+      displayName: "capturingSnapshot",
+      pluralDisplayName: "capturingSnapshot",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkManifestAuthorizesSnapshot = defineLink({
+  apiName: "manifestAuthorizesSnapshot",
+  one: {
+    object: objActorManifestArtifact,
+    metadata: {
+      apiName: "authorizedSnapshots",
+      displayName: "authorizedSnapshots",
+      pluralDisplayName: "authorizedSnapshots",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIntelSnapshot,
+    metadata: {
+      apiName: "authorizingManifest",
+      displayName: "authorizingManifest",
+      pluralDisplayName: "authorizingManifest",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "graphSosIntelActorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "graphSosIntelActorGovernedRecords",
+      displayName: "graphSosIntelActorGovernedRecords",
+      pluralDisplayName: "graphSosIntelActorGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifestArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "graphSosIntelActorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "graphSosIntelActorDomainItems",
+      displayName: "graphSosIntelActorDomainItems",
+      pluralDisplayName: "graphSosIntelActorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifestArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterGraphVertex = defineCreateObjectAction({
+  objectType: objGraphVertexRecord,
+  apiName: "register-graph-vertex",
+  displayName: "Register Graph Vertex",
+  description: "Registers a new vertex table entry from the RisingWave substrate into the ontology graph.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    vertexTableName: reqStr(),
+    vertexCategory: reqStr(),
+    edgeCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterGraphEdge = defineCreateObjectAction({
+  objectType: objGraphEdgeRecord,
+  apiName: "register-graph-edge",
+  displayName: "Register Graph Edge",
+  description: "Registers a new edge table entry connecting two vertices into the ontology graph.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    edgeTableName: reqStr(),
+    sourceVertexId: reqStr(),
+    targetVertexId: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionCaptureGraphSnapshot = defineCreateObjectAction({
   objectType: objIntelSnapshot,
   apiName: "capture-graph-snapshot",
   displayName: "Capture Graph Snapshot",
-  description: "Creates a new compact snapshot of current graph state by counting vertices and edges from the RisingWave substrate.",
+  description: "Produces a compact point-in-time snapshot of the current graph substrate state including vertex, edge, and relation counts.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    snapshotId: reqStr(),
+    snapshotDigest: reqStr(),
     vertexCount: reqInt(),
     edgeCount: reqInt(),
     egressPermitted: reqBool(),
@@ -362,51 +507,13 @@ export const actionEvaluateGovernanceGate = defineCreateObjectAction({
   objectType: objGovernanceGateCheck,
   apiName: "evaluate-governance-gate",
   displayName: "Evaluate Governance Gate",
-  description: "Runs a single governance gate check and records the pass/fail result with severity.",
+  description: "Runs one of the 7 required governance gates and records the pass/fail/blocked result.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    gateId: reqStr(),
     gateName: reqStr(),
-    passed: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterGraphVertex = defineCreateObjectAction({
-  objectType: objGraphVertexRecord,
-  apiName: "register-graph-vertex",
-  displayName: "Register Graph Vertex",
-  description: "Registers or updates a vertex record in the ontology from the RisingWave vertex table.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    vertexLabel: reqStr(),
-    vertexKey: reqStr(),
-    edgeCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterGraphEdge = defineCreateObjectAction({
-  objectType: objGraphEdgeRecord,
-  apiName: "register-graph-edge",
-  displayName: "Register Graph Edge",
-  description: "Registers or updates an edge record connecting two vertices in the graph substrate.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    edgeLabel: reqStr(),
-    sourceVertexKey: reqStr(),
-    targetVertexKey: reqStr(),
+    gateResult: reqStr(),
+    evaluationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +526,13 @@ export const actionValidateActorManifest = defineCreateObjectAction({
   objectType: objActorManifestArtifact,
   apiName: "validate-actor-manifest",
   displayName: "Validate Actor Manifest",
-  description: "Runs invariant checks over the actor manifest including canonical identity, MCP primitives, and no-heavy-DDL rules.",
+  description: "Runs invariant checks over the actor manifest including canonical identity, MCP primitives only, and no heavy DDL.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    manifestDid: reqStr(),
-    capabilityCount: reqInt(),
-    pipelineCount: reqInt(),
+    didIdentifier: reqStr(),
+    manifestVersion: reqStr(),
+    governanceRuleCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

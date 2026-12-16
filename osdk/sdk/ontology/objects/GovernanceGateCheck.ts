@@ -17,30 +17,32 @@ import type {
 
 export namespace GovernanceGateCheck {
   export type PropertyKeys =
-    | 'checkedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'evaluationTimestamp'
     | 'executionMode'
-    | 'gateId'
     | 'gateName'
+    | 'gateResult'
     | 'governanceStatus'
-    | 'passed'
-    | 'severity'
+    | 'isBlocking'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly definingManifest: $SingleLinkAccessor<ActorManifestArtifact>;
+    readonly governingManifest: $SingleLinkAccessor<ActorManifestArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CheckedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checkedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +64,15 @@ export namespace GovernanceGateCheck {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EvaluationTimestamp'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly evaluationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GateId'
+     *   display name: 'ExecutionMode'
      */
-    readonly gateId: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +82,33 @@ export namespace GovernanceGateCheck {
     /**
      *   property status: active
      *
+     *   display name: 'GateResult'
+     */
+    readonly gateResult: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Passed'
+     *   display name: 'IsBlocking'
      */
-    readonly passed: $PropType['boolean'] | undefined;
+    readonly isBlocking: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface GovernanceGateCheck extends $ObjectTypeDefinition {
     strictProps: GovernanceGateCheck.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernanceGateCheck';
-    description: 'Result of evaluating one of the seven required governance gates before allowing actor effects.';
+    description: "Result of evaluating one of the 7 required governance gates defined in the actor's cell-plan.";
     displayName: 'Governance Gate Check';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface GovernanceGateCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      definingManifest: $ObjectMetadata.Link<ActorManifestArtifact, false>;
+      governingManifest: $ObjectMetadata.Link<ActorManifestArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,9 @@ export interface GovernanceGateCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CheckedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      checkedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +199,15 @@ export interface GovernanceGateCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EvaluationTimestamp'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      evaluationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GateId'
+       *   display name: 'ExecutionMode'
        */
-      gateId: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +217,33 @@ export interface GovernanceGateCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GateResult'
+       */
+      gateResult: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Passed'
+       *   display name: 'IsBlocking'
        */
-      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isBlocking: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'OntologyVerificationState'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
