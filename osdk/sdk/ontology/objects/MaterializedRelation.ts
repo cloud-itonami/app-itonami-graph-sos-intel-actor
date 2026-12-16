@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GraphVertexRecord } from './GraphVertexRecord.js';
+import type { IntelSnapshot } from './IntelSnapshot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace MaterializedRelation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isHealthy'
-    | 'lastRefreshAt'
-    | 'refreshLagMs'
-    | 'relationKind'
+    | 'isStale'
+    | 'lastRefreshedAt'
+    | 'ontologyVerificationState'
+    | 'refreshLagSeconds'
     | 'relationName'
+    | 'relationType'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredVertices: GraphVertexRecord.ObjectSet;
+    readonly capturingSnapshot: $SingleLinkAccessor<IntelSnapshot>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +77,45 @@ export namespace MaterializedRelation {
     /**
      *   property status: active
      *
-     *   display name: 'IsHealthy'
+     *   display name: 'IsStale'
      */
-    readonly isHealthy: $PropType['boolean'] | undefined;
+    readonly isStale: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRefreshAt'
+     *   display name: 'LastRefreshedAt'
      */
-    readonly lastRefreshAt: $PropType['timestamp'] | undefined;
+    readonly lastRefreshedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RefreshLagMs'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly refreshLagMs: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RelationKind'
+     *   display name: 'RefreshLagSeconds'
      */
-    readonly relationKind: $PropType['string'] | undefined;
+    readonly refreshLagSeconds: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RelationName'
      */
     readonly relationName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RelationType'
+     */
+    readonly relationType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface MaterializedRelation extends $ObjectTypeDefinition {
     strictProps: MaterializedRelation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MaterializedRelation';
-    description: 'A RisingWave materialized view or read-model relation used for pre-computed graph analytics.';
+    description: 'An mv_* or idx_* relation in the RisingWave substrate tracked as a materialized read-model or index.';
     displayName: 'Materialized Relation';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface MaterializedRelation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredVertices: $ObjectMetadata.Link<GraphVertexRecord, true>;
+      capturingSnapshot: $ObjectMetadata.Link<IntelSnapshot, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +218,45 @@ export interface MaterializedRelation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsHealthy'
+       *   display name: 'IsStale'
        */
-      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isStale: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRefreshAt'
+       *   display name: 'LastRefreshedAt'
        */
-      lastRefreshAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastRefreshedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RefreshLagMs'
+       *   display name: 'OntologyVerificationState'
        */
-      refreshLagMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RelationKind'
+       *   display name: 'RefreshLagSeconds'
        */
-      relationKind: $PropertyDef<'string', 'nullable', 'single'>;
+      refreshLagSeconds: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RelationName'
        */
       relationName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RelationType'
+       */
+      relationType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

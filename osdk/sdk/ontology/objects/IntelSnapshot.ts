@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GraphVertexRecord } from './GraphVertexRecord.js';
+import type { MaterializedRelation } from './MaterializedRelation.js';
+import type { ActorManifestArtifact } from './ActorManifestArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,40 @@ import type {
 
 export namespace IntelSnapshot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'capturedAt'
-    | 'coverageRatio'
     | 'createdAt'
     | 'edgeCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'snapshotId'
+    | 'materializedRelationCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'snapshotDigest'
     | 'updatedAt'
     | 'validationDigest'
     | 'vertexCount';
 
   export interface Links {
-    readonly snapshotVertices: GraphVertexRecord.ObjectSet;
+    readonly authorizingManifest: $SingleLinkAccessor<ActorManifestArtifact>;
+    readonly coveredRelations: MaterializedRelation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CoverageRatio'
+     *   display name: 'CapturedAt'
      */
-    readonly coverageRatio: $PropType['double'] | undefined;
+    readonly capturedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +91,27 @@ export namespace IntelSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotId'
+     *   display name: 'MaterializedRelationCount'
      */
-    readonly snapshotId: $PropType['string'] | undefined;
+    readonly materializedRelationCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotDigest'
+     */
+    readonly snapshotDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface IntelSnapshot extends $ObjectTypeDefinition {
     strictProps: IntelSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IntelSnapshot';
-    description: 'A compact point-in-time snapshot of graph state produced by the actor for downstream reasoning.';
+    description: "A compact point-in-time snapshot of graph substrate state produced by the actor's reasoning pipelines.";
     displayName: 'Intelligence Snapshot';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface IntelSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      snapshotVertices: $ObjectMetadata.Link<GraphVertexRecord, true>;
+      authorizingManifest: $ObjectMetadata.Link<ActorManifestArtifact, false>;
+      coveredRelations: $ObjectMetadata.Link<MaterializedRelation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +185,15 @@ export interface IntelSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CoverageRatio'
+       *   display name: 'CapturedAt'
        */
-      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +233,27 @@ export interface IntelSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotId'
+       *   display name: 'MaterializedRelationCount'
        */
-      snapshotId: $PropertyDef<'string', 'nullable', 'single'>;
+      materializedRelationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotDigest'
+       */
+      snapshotDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

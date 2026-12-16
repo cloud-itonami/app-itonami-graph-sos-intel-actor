@@ -17,18 +17,21 @@ import type {
 
 export namespace GraphEdgeRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'edgeLabel'
+    | 'edgeTableName'
+    | 'edgeWeight'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastSeenAt'
-    | 'sourceVertexKey'
-    | 'targetVertexKey'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'sourceVertexId'
+    | 'targetVertexId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'weight';
+    | 'validationDigest';
 
   export interface Links {
     readonly sourceVertex: $SingleLinkAccessor<GraphVertexRecord>;
@@ -39,15 +42,27 @@ export namespace GraphEdgeRecord {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EdgeLabel'
+     *   display name: 'EdgeTableName'
      */
-    readonly edgeLabel: $PropType['string'] | undefined;
+    readonly edgeTableName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EdgeWeight'
+     */
+    readonly edgeWeight: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +90,33 @@ export namespace GraphEdgeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'LastSeenAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceVertexKey'
+     *   display name: 'RegisteredAt'
      */
-    readonly sourceVertexKey: $PropType['string'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetVertexKey'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetVertexKey: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceVertexId'
+     */
+    readonly sourceVertexId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetVertexId'
+     */
+    readonly targetVertexId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,12 +129,6 @@ export namespace GraphEdgeRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Weight'
-     */
-    readonly weight: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -138,7 +159,7 @@ export interface GraphEdgeRecord extends $ObjectTypeDefinition {
     strictProps: GraphEdgeRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GraphEdgeRecord';
-    description: 'A directed or undirected edge connecting two vertices in the RisingWave graph substrate.';
+    description: 'An edge table entry in the RisingWave graph substrate representing a directed relationship between two vertices.';
     displayName: 'Graph Edge Record';
     icon: {
       type: 'blueprint';
@@ -147,10 +168,10 @@ export interface GraphEdgeRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       sourceVertex: $ObjectMetadata.Link<GraphVertexRecord, false>;
@@ -163,15 +184,27 @@ export interface GraphEdgeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EdgeLabel'
+       *   display name: 'EdgeTableName'
        */
-      edgeLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      edgeTableName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EdgeWeight'
+       */
+      edgeWeight: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,21 +232,33 @@ export interface GraphEdgeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSeenAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceVertexKey'
+       *   display name: 'RegisteredAt'
        */
-      sourceVertexKey: $PropertyDef<'string', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetVertexKey'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetVertexKey: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceVertexId'
+       */
+      sourceVertexId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetVertexId'
+       */
+      targetVertexId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -226,12 +271,6 @@ export interface GraphEdgeRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Weight'
-       */
-      weight: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.GraphEdgeRecord';
     status: 'ACTIVE';
